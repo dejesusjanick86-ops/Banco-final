@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 Banquito Mágico - Mi Aventura Financiera</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .font-brand { font-family: 'Outfit', sans-serif; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 2rem;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .premium-card {
+            background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+            position: relative;
+            overflow: hidden;
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.4);
+        }
+
+        .premium-card::before {
+            content: '';
+            position: absolute;
+            width: 150%; height: 150%;
+            top: -25%; left: -25%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 15s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-action {
+            @apply flex flex-col items-center justify-center p-6 transition-all duration-300 rounded-[2rem];
+            border: 2px solid transparent;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up { animation: slideUp 0.6s ease-out forwards; }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div id="app" class="max-w-5xl mx-auto">
+        
+        <!-- PANTALLA DE INICIO -->
+        <div id="login-view" class="flex flex-col items-center justify-center min-h-[80vh] space-y-8 animate-slide-up">
+            <div class="text-center">
+                <div class="inline-block p-4 bg-white rounded-[2.5rem] shadow-xl mb-6">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Banquito" alt="Logo" class="w-24 h-24">
+                </div>
+                <h1 class="text-4xl md:text-5xl font-extrabold font-brand tracking-tight text-slate-800">Banquito Mágico</h1>
+            </div>
+
+            <div class="glass-card p-8 w-full max-w-sm border-white/80">
+                <input id="login-input" type="text" placeholder="Tu nombre aquí" class="w-full p-4 text-center text-lg font-bold rounded-2xl bg-white border border-slate-100 outline-none mb-4 uppercase">
+                <button id="login-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg py-4 rounded-2xl shadow-lg shadow-indigo-200 transition-all">🚀 Entrar</button>
+                <button onclick="document.getElementById('admin-auth-modal').classList.remove('hidden')" class="w-full mt-6 text-slate-400 text-xs font-bold uppercase tracking-widest hover:text-indigo-500">⚙️ Control Parental</button>
+            </div>
+        </div>
+
+        <!-- MODAL DE ADMINISTRACIÓN (CONTRASEÑA) -->
+        <div id="admin-auth-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-md flex items-center justify-center z-50 p-6">
+            <div class="glass-card p-8 w-full max-w-xs text-center border-white">
+                <h3 class="font-brand text-xl font-bold mb-4">Llave Maestra</h3>
+                <input id="admin-pass-input" type="password" placeholder="Contraseña" class="w-full p-3 bg-white border border-slate-200 rounded-xl text-center outline-none mb-4">
+                <div class="flex gap-3">
+                    <button onclick="document.getElementById('admin-auth-modal').classList.add('hidden')" class="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-100 rounded-xl">Cancelar</button>
+                    <button onclick="checkAdminPass()" class="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-bold shadow-md">Entrar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL DE PADRES (ADMIN) -->
+        <div id="admin-view" class="hidden space-y-8 animate-slide-up">
+            <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/40 p-6 rounded-[2rem] border border-white">
+                <div>
+                    <h2 class="text-2xl font-extrabold font-brand text-slate-800">🛠️ Panel de Control</h2>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="exportToExcel()" class="bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md">Exportar CSV</button>
+                    <button onclick="hideAdminPanel()" class="bg-white text-slate-600 px-5 py-2.5 rounded-xl font-bold text-sm border border-slate-200">Cerrar</button>
+                </div>
+            </header>
+            
+            <section class="glass-card p-6 md:p-8">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <input id="new-user-name" type="text" placeholder="Nombre del niño/a" class="flex-1 p-4 bg-white border border-slate-200 rounded-2xl outline-none uppercase font-bold">
+                    <button onclick="createNewUser()" class="bg-slate-800 text-white px-8 py-4 rounded-2xl font-bold">Registrar Nuevo</button>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="admin-user-grid"></div>
+        </div>
+
+        <!-- MODAL EDITOR DE CANTIDADES (ADMIN) -->
+        <div id="edit-user-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xl flex items-center justify-center z-[60] p-4 overflow-y-auto">
+            <div class="bg-slate-50 rounded-[2.5rem] w-full max-w-5xl p-6 md:p-12 shadow-2xl relative">
+                <!-- BOTÓN X PARA CERRAR - REINSTALADO Y VERIFICADO -->
+                <button onclick="closeEditModal()" class="absolute top-6 right-6 bg-white text-slate-400 hover:text-slate-600 p-4 rounded-full shadow-lg text-2xl font-bold z-[70] transition-all hover:scale-110 active:scale-95">✕</button>
+                
+                <div class="flex justify-between items-start mb-10">
+                    <div>
+                        <h3 id="edit-modal-title" class="text-3xl font-extrabold font-brand text-slate-800">Gestionar Dinero</h3>
+                        <p class="text-slate-500 mt-1">Ajusta los balances del perfil seleccionado</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <!-- Ahorros -->
+                    <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
+                        <div class="font-bold text-slate-700 mb-4">💰 Ahorros</div>
+                        <div id="display-savings" class="text-4xl font-extrabold text-slate-800 mb-8">$0.00</div>
+                        <input id="input-savings-amount" type="number" placeholder="Monto" class="w-full p-3 bg-slate-50 rounded-xl mb-4 outline-none border border-slate-100">
+                        <button onclick="handleQuickEdit('savings', 'add')" class="w-full bg-emerald-500 text-white py-4 rounded-2xl font-bold">Sumar Fondos</button>
+                    </div>
+
+                    <!-- Inversión -->
+                    <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
+                        <div class="font-bold text-slate-700 mb-4">🪄 Inversión</div>
+                        <div id="display-invested" class="text-4xl font-extrabold text-slate-800 mb-8">$0.00</div>
+                        <input id="input-invested-amount" type="number" placeholder="Monto" class="w-full p-3 bg-slate-50 rounded-xl mb-4 outline-none border border-slate-100">
+                        <div class="flex gap-2">
+                            <button onclick="handleQuickEdit('invested', 'add')" class="flex-1 bg-indigo-500 text-white py-4 rounded-2xl font-bold">Sumar</button>
+                            <button onclick="handleQuickEdit('invested', 'sub')" class="flex-1 bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold">Restar</button>
+                        </div>
+                    </div>
+
+                    <!-- Gastos -->
+                    <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
+                        <div class="font-bold text-slate-700 mb-4">🛒 Gastos Totales</div>
+                        <div id="display-spending" class="text-4xl font-extrabold text-amber-600 mb-8">$0.00</div>
+                        <select id="input-spending-source" class="w-full p-3 bg-slate-50 rounded-xl border border-slate-100 mb-2 font-bold">
+                            <option value="savings">De Ahorros</option>
+                            <option value="invested">De Inversión</option>
+                        </select>
+                        <input id="input-spending-note" type="text" placeholder="Concepto (ej. Juguete)" class="w-full p-3 bg-slate-50 rounded-xl mb-2 border border-slate-100 outline-none">
+                        <input id="input-spending-amount" type="number" placeholder="Cantidad" class="w-full p-3 bg-slate-50 rounded-xl mb-4 border border-slate-100 outline-none">
+                        <button onclick="handleQuickEdit('spending', 'add')" class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold">Confirmar Gasto</button>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN: HISTORIAL INTERNO DEL ADMIN -->
+                <div class="bg-slate-100 p-6 rounded-[2rem]">
+                    <h4 class="text-sm font-bold text-slate-500 uppercase tracking-widest mb-4">Actividad Reciente en este Perfil</h4>
+                    <div id="admin-history-mini" class="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-2">
+                        <p class="text-xs text-slate-400 italic">No hay movimientos recientes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD DEL NIÑO -->
+        <div id="main-view" class="hidden space-y-8 animate-slide-up">
+            
+            <!-- Header Dashboard -->
+            <div class="flex justify-between items-center">
+                <h2 id="user-name-display" class="text-2xl font-extrabold font-brand text-slate-800">HOLA</h2>
+                <button onclick="logout()" class="p-3 bg-white text-slate-400 hover:text-red-500 rounded-2xl transition-all shadow-sm border border-slate-100">Cerrar Sesión</button>
+            </div>
+
+            <!-- Tarjeta Premium -->
+            <div class="premium-card p-8 md:p-12 text-white flex flex-col justify-between min-h-[320px]">
+                <div class="flex justify-between items-start z-10">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-widest opacity-60">Banca Joven</p>
+                        <h2 class="text-3xl font-brand font-extrabold mt-1">ApreJunt</h2>
+                    </div>
+                    <div id="user-folio-display" class="bg-white/10 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest backdrop-blur-md border border-white/10">#0000</div>
+                </div>
+                
+                <div class="z-10">
+                    <p class="text-xs font-bold uppercase tracking-widest opacity-60 mb-2">Saldo Actual</p>
+                    <p id="total-balance-display" class="text-6xl md:text-8xl font-brand font-extrabold tracking-tight">$0.00</p>
+                </div>
+
+                <div class="flex justify-between items-end z-10">
+                    <p class="font-mono text-lg tracking-[0.3em] opacity-80">PROXIMA GEN FINANCE</p>
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-lg">✨</div>
+                </div>
+            </div>
+
+            <!-- Grilla de Saldos -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card p-6 border-l-[6px] border-l-amber-500">
+                    <h3 class="text-[10px] font-bold uppercase text-slate-400 tracking-widest mb-2">Cofre de Gastos 🛒</h3>
+                    <p id="spending-amount" class="text-4xl font-extrabold text-slate-800">$0.00</p>
+                </div>
+                <div class="glass-card p-6 border-l-[6px] border-l-emerald-500">
+                    <h3 class="text-[10px] font-bold uppercase text-slate-400 tracking-widest mb-2">Banco de Ahorros 🏦</h3>
+                    <p id="savings-amount" class="text-4xl font-extrabold text-slate-800">$0.00</p>
+                </div>
+                <div class="glass-card p-6 border-l-[6px] border-l-indigo-500">
+                    <h3 class="text-[10px] font-bold uppercase text-slate-400 tracking-widest mb-2">Varita Inversión 🪄</h3>
+                    <p id="invest-amount" class="text-4xl font-extrabold text-slate-800">$0.00</p>
+                </div>
+            </div>
+
+            <!-- Historial -->
+            <div class="glass-card p-8">
+                <h3 class="font-bold text-xl text-slate-700 mb-6 flex items-center gap-3">📜 Historial de Movimientos</h3>
+                <div id="history-list" class="space-y-3 max-h-80 overflow-y-auto pr-3 custom-scrollbar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 hidden px-8 py-4 rounded-2xl shadow-2xl z-[200] font-bold text-white text-center min-w-[320px] backdrop-blur-md">
+        <span id="toast-msg"></span>
+    </div>
+
+    <script>
+        const PREFIX = 'banco_magico_folio_';
+        const ADMIN_PASS = 'admin123';
+        let currentUser = null;
+        let userToEdit = null;
+
+        window.onload = () => {
+            const saved = localStorage.getItem(PREFIX + 'active_session');
+            if (saved) login(saved);
+        };
+
+        function checkAdminPass() {
+            if (document.getElementById('admin-pass-input').value === ADMIN_PASS) {
+                document.getElementById('admin-auth-modal').classList.add('hidden');
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('admin-view').classList.remove('hidden');
+                renderAdminGrid();
+            } else { showToast("Clave incorrecta", "error"); }
+            document.getElementById('admin-pass-input').value = '';
+        }
+
+        function hideAdminPanel() {
+            document.getElementById('admin-view').classList.add('hidden');
+            if (currentUser) login(currentUser);
+            else document.getElementById('login-view').classList.remove('hidden');
+        }
+
+        function createNewUser() {
+            const input = document.getElementById('new-user-name');
+            const name = input.value.trim().toUpperCase();
+            if (!name) return;
+            
+            const userData = {
+                folio: '#' + Math.floor(1000 + Math.random() * 9000),
+                spending: 0,
+                savings: 0,
+                invested: 0,
+                history: [{ amount: 0, note: "🎁 Apertura de cuenta", date: new Date().toLocaleString() }]
+            };
+            localStorage.setItem(PREFIX + 'user_' + name, JSON.stringify(userData));
+            input.value = '';
+            renderAdminGrid();
+        }
+
+        function renderAdminGrid() {
+            const grid = document.getElementById('admin-user-grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith(PREFIX + 'user_')) {
+                    const name = key.replace(PREFIX + 'user_', '');
+                    const data = JSON.parse(localStorage.getItem(key));
+                    const totalSavings = (data.savings || 0);
+                    const card = document.createElement('div');
+                    card.className = "glass-card p-6 flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div class="mb-4">
+                            <span class="text-xs font-bold text-slate-400">${data.folio}</span>
+                            <p class="font-extrabold text-xl text-slate-800">${name}</p>
+                            <p class="text-emerald-500 font-bold">$${totalSavings.toFixed(2)} (Ahorros)</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="openEditModal('${name}')" class="flex-1 bg-slate-100 py-2 rounded-xl font-bold">Editar</button>
+                            <button onclick="login('${name}')" class="flex-1 bg-indigo-600 text-white py-2 rounded-xl font-bold">Entrar</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                }
+            }
+        }
+
+        function openEditModal(name) {
+            userToEdit = name;
+            const data = JSON.parse(localStorage.getItem(PREFIX + 'user_' + name));
+            document.getElementById('edit-modal-title').textContent = `Gestionar: ${name}`;
+            document.getElementById('display-spending').textContent = `$${(data.spending || 0).toFixed(2)}`;
+            document.getElementById('display-savings').textContent = `$${(data.savings || 0).toFixed(2)}`;
+            document.getElementById('display-invested').textContent = `$${(data.invested || 0).toFixed(2)}`;
+            
+            const miniHist = document.getElementById('admin-history-mini');
+            if (data.history && data.history.length > 0) {
+                miniHist.innerHTML = [...data.history].reverse().slice(0, 10).map(h => `
+                    <div class="flex justify-between bg-white/50 p-2 rounded-lg text-[10px] border border-slate-200">
+                        <span class="font-bold truncate max-w-[150px]">${h.note}</span>
+                        <span class="text-slate-500">${h.date.split(',')[0]}</span>
+                        <span class="font-bold">${h.amount >= 0 ? '+' : ''}$${h.amount.toFixed(2)}</span>
+                    </div>
+                `).join('');
+            } else {
+                miniHist.innerHTML = '<p class="text-xs text-slate-400 italic">No hay movimientos.</p>';
+            }
+
+            document.getElementById('edit-user-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() { 
+            document.getElementById('edit-user-modal').classList.add('hidden'); 
+        }
+
+        function handleQuickEdit(category, operation) {
+            const amtInput = document.getElementById(`input-${category}-amount`);
+            const noteInput = document.getElementById(`input-${category}-note`);
+            const amount = parseFloat(amtInput.value) || 0;
+            const noteText = noteInput ? noteInput.value.trim() : "";
+
+            if (amount <= 0 && category !== 'spending') return;
+
+            const data = JSON.parse(localStorage.getItem(PREFIX + 'user_' + userToEdit));
+            let logNote = "";
+            let logAmount = amount;
+            
+            if (category === 'savings') {
+                data.savings += amount;
+                logNote = `💰 Fondos agregados a Ahorros`;
+            } else if (category === 'invested') {
+                if (operation === 'add') {
+                    data.invested += amount;
+                    logNote = `🪄 Inversión aumentada`;
+                } else {
+                    data.invested -= amount;
+                    logNote = `🪄 Inversión reducida`;
+                    logAmount = -amount;
+                }
+            } else if (category === 'spending') {
+                const source = document.getElementById('input-spending-source').value;
+                if (data[source] < amount) return showToast("Sin fondos", "error");
+                data[source] -= amount;
+                data.spending += amount;
+                logNote = `🛒 Gasto: ${noteText || 'Sin concepto'}`;
+                logAmount = -amount;
+            }
+
+            data.history.push({ 
+                amount: logAmount, 
+                note: logNote, 
+                date: new Date().toLocaleString() 
+            });
+            
+            localStorage.setItem(PREFIX + 'user_' + userToEdit, JSON.stringify(data));
+            amtInput.value = '';
+            if(noteInput) noteInput.value = '';
+            
+            openEditModal(userToEdit); 
+            renderAdminGrid();
+            if(currentUser === userToEdit) renderDashboard();
+            showToast("Movimiento registrado ✨");
+        }
+
+        function login(name) {
+            currentUser = name;
+            localStorage.setItem(PREFIX + 'active_session', name);
+            renderDashboard();
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('main-view').classList.remove('hidden');
+        }
+
+        function logout() {
+            localStorage.removeItem(PREFIX + 'active_session');
+            location.reload();
+        }
+
+        document.getElementById('login-btn').onclick = () => {
+            const name = document.getElementById('login-input').value.trim().toUpperCase();
+            if (localStorage.getItem(PREFIX + 'user_' + name)) login(name);
+            else showToast("No existe ese perfil", "error");
+        };
+
+        function renderDashboard() {
+            const data = JSON.parse(localStorage.getItem(PREFIX + 'user_' + currentUser));
+            const availableBalance = (data.savings || 0); 
+            
+            document.getElementById('user-name-display').textContent = `HOLA, ${currentUser}`;
+            document.getElementById('user-folio-display').textContent = data.folio;
+            document.getElementById('total-balance-display').textContent = `$${availableBalance.toFixed(2)}`;
+            document.getElementById('spending-amount').textContent = `$${(data.spending || 0).toFixed(2)}`;
+            document.getElementById('savings-amount').textContent = `$${(data.savings || 0).toFixed(2)}`;
+            document.getElementById('invest-amount').textContent = `$${(data.invested || 0).toFixed(2)}`;
+
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = [...data.history].reverse().map(h => `
+                <div class="flex justify-between items-center p-4 bg-white/60 rounded-2xl border border-white">
+                    <div>
+                        <p class="font-bold text-slate-700">${h.note}</p>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold tracking-widest">${h.date}</p>
+                    </div>
+                    <span class="font-brand font-extrabold text-slate-600">${h.amount >= 0 ? '+' : ''}$${Math.abs(h.amount).toFixed(2)}</span>
+                </div>
+            `).join('');
+        }
+
+        function showToast(msg, type = "success") {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.className = `fixed bottom-10 left-1/2 -translate-x-1/2 hidden px-10 py-5 rounded-[2rem] shadow-2xl z-[200] font-bold text-white text-center min-w-[320px] backdrop-blur-md ${type === 'success' ? 'bg-indigo-600' : 'bg-amber-600'}`;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3000);
+        }
+    </script>
+</body>
+</html>
